@@ -1,0 +1,4 @@
+* text=auto eol=lf
+js/vendor/** -text
+*.gz binary
+*.png binary
