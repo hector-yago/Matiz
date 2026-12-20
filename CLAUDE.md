@@ -7,7 +7,7 @@
 - js-plano (`standards/stacks/js-plano/general.md`) · BD: no aplica (localStorage con esquema versionado).
 
 ## Comandos
-- tests: `npm test` · e2e: `node tests/e2e/e2e.mjs` · arrancar: `npm start` (puerto 8100)
+- tests: `npm test` · e2e: `node tests/e2e/e2e.mjs` · arrancar: `npm start` (puerto 8101)
 
 ## Excepciones a los estándares (cada una con motivo)
 - `js/vendor/ocr/` (≈9 MB) lleva Tesseract.js copiado en local para que el OCR funcione offline y sin CDN; no entra en el SHELL del service worker, se cachea al usarlo.

@@ -10,8 +10,8 @@ En el iPhone: abre la dirección de GitHub Pages en Safari → Compartir → Añ
 
 En el PC:
 ```
-npm start          # http://localhost:8100/
-npm run lan        # opcional: node serve.mjs 8100 --lan para probar desde el móvil
+npm start          # http://localhost:8101/
+npm run lan        # opcional: node serve.mjs 8101 --lan para probar desde el móvil
 ```
 
 ## Comandos
