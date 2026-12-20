@@ -1,6 +1,6 @@
 {
   "name": "matiz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "PWA de respuestas por tono para conversaciones de WhatsApp; sin IA, sin red, datos solo en tu dispositivo.",

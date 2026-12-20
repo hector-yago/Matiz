@@ -5,7 +5,7 @@ import { IDS_CATEGORIA } from '../js/clasificar.js';
 import { rellenar } from '../js/plantillas.js';
 
 const plantillas = TONOS.flatMap((t) => Object.entries(t.t).flatMap(([cat, ps]) => ps.map((p) => ({ tono: t.id, cat, ...p }))));
-const CTX_TODO = { nombre: 'Ana', dia: 'mañana', actividad: 'cenar', otro: 'f', yo: 'm' };
+const CTX_TODO = { nombre: 'Ana', dia: 'mañana', actividad: 'cenar', otro: 'f', yo: 'm', palabra: 'x', opcionA: 'a', opcionB: 'b' };
 
 test('ids de tono y de plantilla únicos', () => {
   assert.equal(new Set(TONOS.map((t) => t.id)).size, TONOS.length);

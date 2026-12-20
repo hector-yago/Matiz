@@ -33,8 +33,8 @@ tests/  tests/e2e/  tools/  docs/
 ```
 
 ## Cómo funciona
-1. Clasifica el último mensaje por reglas (saludo, plan, risa, mensaje seco, silencio, etc.).
-2. Extrae día y actividad si los hay y rellena huecos de las plantillas.
+1. Clasifica el último mensaje por reglas (saludo, plan, risa, mensaje seco, silencio, etc.) y te enseña qué ha entendido.
+2. Detecta temas (trabajo, comida, viajes, mascotas, «¿X o Y?»…), día y actividad, y cita esas palabras en respuestas marcadas «Sobre lo que dice».
 3. Muestra 2 o 3 respuestas por cada tono; «Otras» renueva un tono sin repetir.
 4. Aplica tus ajustes: expresiones propias, emojis, longitud y género.
 

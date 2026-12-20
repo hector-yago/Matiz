@@ -60,3 +60,7 @@ test('al quitar emojis entre frases queda un punto, no dos frases pegadas', () =
   assert.equal(quitarEmojis('Me gusta cómo suena eso 😊 Dime cuándo y allí estoy'), 'Me gusta cómo suena eso. Dime cuándo y allí estoy');
   assert.equal(quitarEmojis('Qué guapo 😏'), 'Qué guapo');
 });
+
+test('una pregunta tras coma no se pone en mayúscula', () => {
+  assert.equal(rellenar('Te lo cuento mejor tomando algo, ¿te parece?', {}), 'Te lo cuento mejor tomando algo, ¿te parece?');
+});

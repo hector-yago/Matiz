@@ -86,3 +86,6 @@ ul.lista li { display: flex; gap: 8px; align-items: center; justify-content: spa
 ul.lista li p { margin: 0; overflow-wrap: anywhere; }
 .tonos-ajustes label { display: flex; gap: 10px; align-items: center; min-height: 44px; }
 .tonos-ajustes input { width: 20px; height: 20px; }
+.resumen { margin: 10px 0; }
+.resumen p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.respuesta .etiqueta { font-size: 0.75rem; color: var(--accent); font-weight: 600; margin: 0 0 2px; text-transform: uppercase; letter-spacing: 0.03em; }

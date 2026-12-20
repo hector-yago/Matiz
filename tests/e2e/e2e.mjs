@@ -67,7 +67,7 @@ const text = () => evaluate('document.body.innerText');
 const clickText = (t, scope = 'document') => evaluate(`(() => { const b = [...${scope}.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(t)}); if (!b) throw new Error('No hay botón ' + ${JSON.stringify(t)}); b.click(); })()`);
 const type = (sel, value, ev = 'input') => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.focus(); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); })()`);
 const count = (sel) => evaluate(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
-const respuestas = () => evaluate("[...document.querySelectorAll('.respuesta p')].map((p) => p.textContent)");
+const respuestas = () => evaluate("[...document.querySelectorAll('.respuesta p:not(.etiqueta)')].map((p) => p.textContent)");
 
 try {
   await send('Page.enable');
@@ -85,7 +85,8 @@ try {
   // 2. Mensaje de plan → respuestas por tono, con día y actividad
   await clickText('Ella');
   await type('#mensaje', '¿Te apetece que quedemos mañana a cenar?');
-  assert.match(await text(), /Detectado: Plan o cita/);
+  assert.match(await text(), /Respondo a: «¿Te apetece que quedemos mañana a cenar\?»/);
+  assert.match(await text(), /Tipo: Plan o cita · Día: mañana · Plan: cenar/);
   await clickText('Ver respuestas');
   await sleep(300);
   assert.match(await text(), /Respuestas · Plan o cita/);
@@ -96,10 +97,20 @@ try {
   await shot('02-respuestas');
 
   // 3. «Otras» cambia las respuestas de un tono
-  const antes = await evaluate("[...document.querySelector('.tono').querySelectorAll('.respuesta p')].map((p) => p.textContent).join('|')");
+  const antes = await evaluate("[...document.querySelector('.tono').querySelectorAll('.respuesta p:not(.etiqueta)')].map((p) => p.textContent).join('|')");
   await evaluate("document.querySelector('.tono button[aria-label^=\"Otras\"]').click()");
-  const despues = await evaluate("[...document.querySelector('.tono').querySelectorAll('.respuesta p')].map((p) => p.textContent).join('|')");
+  const despues = await evaluate("[...document.querySelector('.tono').querySelectorAll('.respuesta p:not(.etiqueta)')].map((p) => p.textContent).join('|')");
   assert.notEqual(antes, despues);
+
+  // 3b. Un tema del mensaje se cita en las respuestas
+  await type('#mensaje', 'Estoy con mi perro, ¿prefieres sushi o pizza?');
+  assert.match(await text(), /Temas: .*Elegir entre dos/);
+  await clickText('Ver respuestas');
+  await sleep(300);
+  assert.ok((await count('.respuesta .etiqueta')) >= 10, 'faltan respuestas de tema');
+  const citan = await evaluate("[...document.querySelectorAll('.respuesta')].filter((r) => r.querySelector('.etiqueta') && /sushi/i.test(r.textContent) && /pizza/i.test(r.textContent)).length");
+  assert.ok(citan >= 3, 'no se citan las dos opciones');
+  await shot('02b-tema');
 
   // 4. Favoritos
   await evaluate("document.querySelector('.respuesta button[aria-label^=\"Guardar\"]').click()");
@@ -118,7 +129,7 @@ try {
   await clickText('Respuestas', "document.querySelector('nav')");
   await clickText('Ver respuestas');
   const conJerga = await respuestas();
-  assert.ok(conJerga.every((t) => t.startsWith('Ey,')), 'la jerga no se aplica a todas');
+  assert.ok(conJerga.every((t) => t.startsWith('Ey,')), `la jerga no se aplica a todas: ${conJerga.filter((t) => !t.startsWith('Ey,')).slice(0, 3).join(' | ')}`);
   assert.ok(conJerga.every((t) => !/\p{Extended_Pictographic}/u.test(t)), 'quedan emojis');
 
   // 6. Plantilla propia

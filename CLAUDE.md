@@ -13,6 +13,6 @@
 - `js/vendor/ocr/` (≈9 MB) lleva Tesseract.js copiado en local para que el OCR funcione offline y sin CDN; no entra en el SHELL del service worker, se cachea al usarlo.
 
 ## Reglas propias
-- Puros (sin DOM): `texto`, `clasificar`, `extraer`, `plantillas`, `motor`, `almacen`, `ocr-lineas`; el DOM vive en `app.js` y `ocr.js`.
-- Plantillas: `{nombre} {dia} {actividad}`, `[masc|fem]` (otra persona) y `<masc|fem>` (quien escribe). Nada de «o/a» sueltas ni adjetivos propios sin marca (lo comprueba `tests/datos.test.mjs`).
+- Puros (sin DOM): `texto`, `clasificar`, `extraer`, `analisis`, `plantillas`, `motor`, `almacen`, `ocr-lineas`; el DOM vive en `app.js` y `ocr.js`.
+- Plantillas: `{nombre} {dia} {actividad}` (y `{palabra} {opcionA} {opcionB}` en `js/data/temas.js`), `[masc|fem]` (otra persona) y `<masc|fem>` (quien escribe). Nada de «o/a» sueltas ni adjetivos propios sin marca (lo comprueba `tests/datos.test.mjs`).
 - Repo público: sin datos personales ni capturas reales; el texto de ejemplo es ficticio. Publicar en Pages solo tras confirmarlo el usuario la primera vez.

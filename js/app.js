@@ -1,7 +1,7 @@
 // Interfaz de Matiz. La lógica vive en módulos puros (clasificar, extraer, plantillas, motor, almacen); aquí solo hay DOM.
 import { GRUPOS, TONOS, TONO_POR_ID } from './data/tonos.js';
-import { CATEGORIAS, clasificar } from './clasificar.js';
-import { extraer } from './extraer.js';
+import { CATEGORIAS } from './clasificar.js';
+import { analizar, describir } from './analisis.js';
 import { generar, respuestasDeTono } from './motor.js';
 import * as almacen from './almacen.js';
 import { icono } from './iconos.js';
@@ -17,6 +17,7 @@ const vista = {
   mensaje: { texto: '', error: false },
   persistente: null,
   copiadas: new Set(),
+  ocr: null, // { recibido, todo, usando } tras leer una captura
 };
 
 const raiz = document.getElementById('app');
@@ -79,12 +80,8 @@ async function copiar(texto) {
 }
 
 // ---------- lógica de pantalla ----------
-function contexto() {
-  return { nombre: estado.conversacion.nombre, otro: estado.conversacion.otro, yo: estado.ajustes.yo, ...extraer(vista.texto) };
-}
-
-function categoriaActual() {
-  return vista.categoriaManual ?? clasificar(vista.texto).categoria;
+function contexto(a) {
+  return { nombre: estado.conversacion.nombre, otro: estado.conversacion.otro, yo: estado.ajustes.yo, dia: a.dia, actividad: a.actividad, temas: a.temas };
 }
 
 function generarTodo() {
@@ -93,8 +90,9 @@ function generarTodo() {
     pintar();
     return;
   }
-  const categoria = categoriaActual();
-  const ctx = contexto();
+  const analisis = analizar(vista.texto);
+  const categoria = vista.categoriaManual ?? analisis.categoria;
+  const ctx = contexto(analisis);
   const tonos = generar({
     categoria,
     ctx,
@@ -105,7 +103,7 @@ function generarTodo() {
   });
   estado = almacen.marcarUsadas(estado, tonos.flatMap((t) => t.respuestas.map((r) => r.id)));
   guardar();
-  vista.resultado = { categoria, ctx, tonos };
+  vista.resultado = { categoria, ctx, tonos, resumen: describir(analisis, vista.categoriaManual) };
   vista.copiadas.clear();
   vista.mensaje = { texto: '', error: false };
   pintar();
@@ -145,6 +143,7 @@ async function leerFoto(fichero) {
     if (!elegido.trim()) throw new Error('No he encontrado texto en la imagen.');
     vista.texto = elegido;
     vista.categoriaManual = null;
+    vista.ocr = r.recibido && r.todo !== r.recibido ? { recibido: r.recibido, todo: r.todo, usando: 'recibido' } : null;
     vista.mensaje = {
       texto: r.recibido ? 'He cogido solo los mensajes recibidos (los de la izquierda). Revisa el texto.' : 'Texto leído. Revísalo antes de seguir.',
       error: false,
@@ -202,9 +201,20 @@ function chipsGenero() {
 }
 
 function pantallaInicio() {
-  const detectada = vista.texto.trim() ? clasificar(vista.texto).categoria : null;
-  const nombreDetectada = CATEGORIAS.find((c) => c.id === detectada)?.nombre;
-  const hint = h('p', { class: 'sub', id: 'detectado' }, nombreDetectada ? `Detectado: ${nombreDetectada}` : '');
+  const resumen = h('div', { class: 'aviso resumen', id: 'detectado' });
+  const pintarResumen = () => {
+    if (!vista.texto.trim()) {
+      resumen.replaceChildren(h('p', {}, 'Aquí verás qué entiendo del mensaje: a qué respondo, el tipo y los temas.'));
+      return;
+    }
+    const a = analizar(vista.texto);
+    const bloque = a.bloque.length > 160 ? `…${a.bloque.slice(-160)}` : a.bloque;
+    resumen.replaceChildren(
+      h('p', {}, h('b', {}, 'Respondo a: '), `«${bloque.replace(/\n/g, ' / ')}»`),
+      h('p', {}, describir(a, vista.categoriaManual).join(' · ')),
+    );
+  };
+  pintarResumen();
   const area = h('textarea', {
     id: 'mensaje',
     rows: '5',
@@ -212,8 +222,8 @@ function pantallaInicio() {
     value: vista.texto,
     oninput: (e) => {
       vista.texto = e.target.value;
-      const c = vista.texto.trim() ? CATEGORIAS.find((x) => x.id === clasificar(vista.texto).categoria)?.nombre : '';
-      hint.textContent = c ? `Detectado: ${c}` : '';
+      vista.ocr = null;
+      pintarResumen();
     },
   });
   const archivo = h('input', {
@@ -231,6 +241,7 @@ function pantallaInicio() {
       id: 'categoria',
       onchange: (e) => {
         vista.categoriaManual = e.target.value || null;
+        pintarResumen();
       },
     },
     h('option', { value: '', selected: vista.categoriaManual === null }, 'Detectar automáticamente'),
@@ -264,7 +275,8 @@ function pantallaInicio() {
       { class: 'tarjeta' },
       h('label', { class: 'campo', for: 'mensaje' }, 'Mensaje recibido'),
       area,
-      hint,
+      vista.ocr ? botonOcr() : null,
+      resumen,
       h(
         'div',
         { class: 'fila' },
@@ -275,6 +287,7 @@ function pantallaInicio() {
             vista.texto = '';
             vista.resultado = null;
             vista.categoriaManual = null;
+            vista.ocr = null;
             vista.mensaje = { texto: '', error: false };
             pintar();
           },
@@ -290,6 +303,18 @@ function pantallaInicio() {
   );
 }
 
+function botonOcr() {
+  const solo = vista.ocr.usando === 'recibido';
+  return boton(solo ? 'Usar todo el texto leído' : 'Usar solo los recibidos', {
+    style: 'margin-top:8px',
+    onclick: () => {
+      vista.ocr.usando = solo ? 'todo' : 'recibido';
+      vista.texto = vista.ocr[vista.ocr.usando];
+      pintar();
+    },
+  });
+}
+
 async function pegar() {
   try {
     const t = await navigator.clipboard.readText();
@@ -299,6 +324,7 @@ async function pegar() {
     }
     vista.texto = t;
     vista.categoriaManual = null;
+    vista.ocr = null;
     pintar();
     generarTodo();
   } catch {
@@ -311,8 +337,9 @@ function contenidoResultados() {
   if (!r) return [];
   const nombreCat = CATEGORIAS.find((c) => c.id === r.categoria)?.nombre ?? '';
   const nodos = [h('h2', {}, `Respuestas · ${nombreCat}`)];
-  if (['pregunta', 'otro', 'haciendo'].includes(r.categoria)) {
-    nodos.push(h('p', { class: 'aviso' }, 'Matiz no sabe qué contestar al fondo de la pregunta: son respuestas comodín. Cámbialas o completa a tu manera antes de enviar.'));
+  if (r.resumen?.length > 1) nodos.push(h('p', { class: 'sub' }, r.resumen.slice(1).join(' · ')));
+  if (['pregunta', 'otro', 'haciendo'].includes(r.categoria) && !r.ctx.temas?.length) {
+    nodos.push(h('p', { class: 'aviso' }, 'No he reconocido ningún tema en el mensaje, así que son respuestas comodín. Cámbialas o completa a tu manera antes de enviar.'));
   }
   if (!r.tonos.length) {
     nodos.push(h('p', { class: 'aviso' }, 'No hay respuestas para este tipo con los tonos activos o el género elegido. Prueba con «Neutro» o activa más tonos en Ajustes.'));
@@ -355,6 +382,7 @@ function tarjetaRespuesta(r, idTono) {
   return h(
     'article',
     { class: `respuesta${vista.copiadas.has(r.texto) ? ' copiada' : ''}` },
+    r.tema ? h('p', { class: 'etiqueta' }, 'Sobre lo que dice') : null,
     h('p', {}, r.texto),
     h(
       'div',

@@ -13,4 +13,6 @@ Origen: petición del usuario (2026-12-20). App solo para uso personal en iPhone
 | R7 | Jerga propia (expresiones al empezar o terminar) con frecuencia nunca / a veces / siempre. | `plantillas.test`, e2e |
 | R8 | Ajustes: emojis, longitud, respuestas por tono, tonos activos. | `motor.test`, `almacen.test`, e2e |
 | R9 | Favoritos y plantillas propias; exportar, importar y borrar todo. | `almacen.test`, e2e |
+| R11 | Mostrar lo que se ha entendido del mensaje (a qué responde, tipo, temas, día y plan) y poder cambiar el tipo; con captura, elegir entre solo recibidos o todo el texto. | e2e |
+| R12 | Detectar temas (trabajo, comida, viajes, mascotas, preguntas sobre ti, «X o Y»…) y dar al menos una respuesta por tono que cite lo que dice el mensaje, marcada «Sobre lo que dice». | `temas.test`, e2e |
 | R10 | Funciona sin conexión tras la primera visita; sin telemetría ni peticiones externas. | `sw.test`, e2e (modo sin conexión) |

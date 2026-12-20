@@ -4,7 +4,7 @@
 //   <masculino|femenino>         género de quien escribe (ajuste «Yo»)
 import { capitalizar, quitarEmojis } from './texto.js';
 
-const HUECO = /\{(nombre|dia|actividad)\}/g;
+const HUECO = /\{(nombre|dia|actividad|palabra|opcionA|opcionB)\}/g;
 const OTRA = /\[([^[\]|]+)\|([^[\]|]+)\]/g;
 const YO = /<([^<>|]+)\|([^<>|]+)>/g;
 
@@ -21,7 +21,14 @@ export function rellenar(texto, ctx = {}) {
   const otro = ctx.otro ?? 'n';
   const yo = ctx.yo ?? 'm';
   const nombre = (ctx.nombre ?? '').trim();
-  const datos = { nombre: nombre ? capitalizar(nombre) : null, dia: ctx.dia ?? null, actividad: ctx.actividad ?? null };
+  const datos = {
+    nombre: nombre ? capitalizar(nombre) : null,
+    dia: ctx.dia ?? null,
+    actividad: ctx.actividad ?? null,
+    palabra: ctx.palabra ?? null,
+    opcionA: ctx.opcionA ?? null,
+    opcionB: ctx.opcionB ?? null,
+  };
   let falta = false;
   let salida = texto.replace(HUECO, (_, k) => {
     if (!datos[k]) falta = true;
@@ -38,7 +45,7 @@ export function rellenar(texto, ctx = {}) {
   if (falta) return null;
   const limpio = salida.replace(/\s{2,}/g, ' ').trim();
   // Un dato que cae al principio de una frase (tras un punto) también empieza en mayúscula.
-  return capitalizar(limpio.replace(/([.!?¿¡]\s*)(\p{Ll})/gu, (_, p, l) => p + l.toLocaleUpperCase('es')));
+  return capitalizar(limpio.replace(/([.!?]\s+)(\p{Ll})/gu, (_, p, l) => p + l.toLocaleUpperCase('es')));
 }
 
 const FRECUENCIA = { nunca: 0, aveces: 0.35, siempre: 1 };
